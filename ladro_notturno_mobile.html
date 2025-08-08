@@ -1,0 +1,114 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Ladro Notturno - by maji</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body { margin: 0; overflow: hidden; background: #111; }
+    canvas { background: #111; display: block; margin: 0 auto; }
+    .controls {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+      z-index: 999;
+    }
+    .btn {
+      width: 60px;
+      height: 60px;
+      background: #333;
+      color: white;
+      font-size: 20px;
+      border: 2px solid white;
+      border-radius: 10px;
+      text-align: center;
+      line-height: 60px;
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+<canvas id="gameCanvas" width="800" height="600"></canvas>
+
+<div class="controls">
+  <div class="btn" ontouchstart="touchKey('ArrowLeft', true)" ontouchend="touchKey('ArrowLeft', false)">◀️</div>
+  <div class="btn" ontouchstart="touchKey('ArrowUp', true)" ontouchend="touchKey('ArrowUp', false)">🔼</div>
+  <div class="btn" ontouchstart="touchKey('ArrowDown', true)" ontouchend="touchKey('ArrowDown', false)">🔽</div>
+  <div class="btn" ontouchstart="touchKey('ArrowRight', true)" ontouchend="touchKey('ArrowRight', false)">▶️</div>
+  <div class="btn" ontouchstart="touchKey(' ', true)" ontouchend="touchKey(' ', false)">👜</div>
+</div>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+let keys = {};
+document.addEventListener("keydown", e => keys[e.key] = true);
+document.addEventListener("keyup", e => keys[e.key] = false);
+
+function touchKey(key, state) {
+  keys[key] = state;
+}
+
+let player = { x: 50, y: 50, size: 20, speed: 2 };
+let houses = [
+  { x: 200, y: 200, w: 100, h: 100, looted: false },
+  { x: 500, y: 300, w: 120, h: 100, looted: false }
+];
+
+let score = 0;
+
+function drawPlayer() {
+  ctx.fillStyle = "white";
+  ctx.fillRect(player.x, player.y, player.size, player.size);
+}
+
+function drawHouses() {
+  houses.forEach(h => {
+    ctx.fillStyle = h.looted ? "#444" : "#884400";
+    ctx.fillRect(h.x, h.y, h.w, h.h);
+  });
+}
+
+function drawUI() {
+  ctx.fillStyle = "white";
+  ctx.font = "20px Arial";
+  ctx.fillText("Punteggio: " + score, 10, 20);
+}
+
+function update() {
+  if (keys["w"] || keys["ArrowUp"]) player.y -= player.speed;
+  if (keys["s"] || keys["ArrowDown"]) player.y += player.speed;
+  if (keys["a"] || keys["ArrowLeft"]) player.x -= player.speed;
+  if (keys["d"] || keys["ArrowRight"]) player.x += player.speed;
+
+  if (keys[" "]) {
+    houses.forEach(h => {
+      if (!h.looted &&
+          player.x < h.x + h.w &&
+          player.x + player.size > h.x &&
+          player.y < h.y + h.h &&
+          player.y + player.size > h.y) {
+        h.looted = true;
+        score += 1;
+      }
+    });
+  }
+}
+
+function gameLoop() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  update();
+  drawHouses();
+  drawPlayer();
+  drawUI();
+  requestAnimationFrame(gameLoop);
+}
+
+gameLoop();
+</script>
+</body>
+</html>
